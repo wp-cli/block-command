@@ -154,6 +154,36 @@ Feature: Synced pattern (wp_block) CRUD commands
       {PATTERN_ID}
       """
 
+    # The pattern is in the trash, not gone
+    When I run `wp block synced-pattern get {PATTERN_ID} --field=post_status`
+    Then STDOUT should be:
+      """
+      trash
+      """
+
+    # Deleting a trashed pattern removes it for good
+    When I run `wp block synced-pattern delete {PATTERN_ID}`
+    Then STDOUT should contain:
+      """
+      Deleted 1 synced pattern(s).
+      """
+
+    When I try `wp block synced-pattern get {PATTERN_ID} --field=post_status`
+    Then the return code should be 1
+
+    # --force skips the trash
+    When I run `wp block synced-pattern create pattern.html --title="Force Test" --porcelain`
+    Then save STDOUT as {FORCE_ID}
+
+    When I run `wp block synced-pattern delete {FORCE_ID} --force`
+    Then STDOUT should contain:
+      """
+      Deleted 1 synced pattern(s).
+      """
+
+    When I try `wp block synced-pattern get {FORCE_ID} --field=post_status`
+    Then the return code should be 1
+
   @require-wp-5.0
   Scenario: Update content and sync status
     Given a WP install
