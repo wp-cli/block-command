@@ -312,7 +312,7 @@ class Block_Synced_Pattern_Command extends WP_CLI_Command {
 			$post_data['post_name'] = $assoc_args['slug'];
 		}
 
-		$post_id = wp_insert_post( $post_data, true );
+		$post_id = wp_insert_post( wp_slash( $post_data ), true );
 
 		if ( is_wp_error( $post_id ) ) {
 			WP_CLI::error( $post_id->get_error_message() );
@@ -396,7 +396,7 @@ class Block_Synced_Pattern_Command extends WP_CLI_Command {
 		}
 
 		if ( count( $post_data ) > 1 ) {
-			$result = wp_update_post( $post_data, true );
+			$result = wp_update_post( wp_slash( $post_data ), true );
 
 			if ( is_wp_error( $result ) ) {
 				WP_CLI::error( $result->get_error_message() );
