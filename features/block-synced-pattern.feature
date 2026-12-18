@@ -155,6 +155,68 @@ Feature: Synced pattern (wp_block) CRUD commands
       """
 
   @require-wp-5.0
+  Scenario: Backslashes in content and title are preserved
+    Given a WP install
+
+    And a pattern.html file:
+      """
+      <!-- wp:paragraph {"placeholder":"Say \u0022hi\u0022 \u003cnow\u003e"} -->
+      <p>C:\Users\me</p>
+      <!-- /wp:paragraph -->
+      """
+    When I run `wp block synced-pattern create pattern.html --title='Back\slash' --porcelain`
+    Then save STDOUT as {PATTERN_ID}
+
+    When I run `wp block synced-pattern get {PATTERN_ID} --field=post_title`
+    Then STDOUT should be:
+      """
+      Back\slash
+      """
+
+    When I run `wp block synced-pattern get {PATTERN_ID} --field=post_content`
+    Then STDOUT should contain:
+      """
+      {"placeholder":"Say \u0022hi\u0022 \u003cnow\u003e"}
+      """
+    And STDOUT should contain:
+      """
+      <p>C:\Users\me</p>
+      """
+
+    Given a pattern2.html file:
+      """
+      <!-- wp:paragraph {"placeholder":"\u003cx\u003e"} --><p>a\b</p><!-- /wp:paragraph -->
+      """
+    When I run `wp block synced-pattern update {PATTERN_ID} pattern2.html --title='New\title'`
+    Then STDOUT should contain:
+      """
+      Updated synced pattern
+      """
+
+    When I run `wp block synced-pattern get {PATTERN_ID} --field=post_title`
+    Then STDOUT should be:
+      """
+      New\title
+      """
+
+    When I run `wp block synced-pattern get {PATTERN_ID} --field=post_content`
+    Then STDOUT should contain:
+      """
+      {"placeholder":"\u003cx\u003e"}
+      """
+    And STDOUT should contain:
+      """
+      <p>a\b</p>
+      """
+
+    When I run `wp block synced-pattern update {PATTERN_ID} --content='<!-- wp:paragraph --><p>x\y</p><!-- /wp:paragraph -->'`
+    And I run `wp block synced-pattern get {PATTERN_ID} --field=post_content`
+    Then STDOUT should contain:
+      """
+      <p>x\y</p>
+      """
+
+  @require-wp-5.0
   Scenario: Update content and sync status
     Given a WP install
 
