@@ -460,7 +460,6 @@ class Block_Synced_Pattern_Command extends WP_CLI_Command {
 			$force_delete = $force || 'trash' === $pattern->post_status || ! EMPTY_TRASH_DAYS;
 
 			if ( $force_delete ) {
-				// Delete permanently.
 				$result = wp_delete_post( $pattern_id, true );
 			} else {
 				// wp_delete_post() only trashes posts and pages, so call wp_trash_post() directly.
