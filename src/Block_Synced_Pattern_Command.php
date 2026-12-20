@@ -424,7 +424,7 @@ class Block_Synced_Pattern_Command extends WP_CLI_Command {
 	 * : One or more synced pattern IDs.
 	 *
 	 * [--force]
-	 * : Skip trash and permanently delete.
+	 * : Skip trash and permanently delete. Patterns already in the trash are always permanently deleted.
 	 *
 	 * ## EXAMPLES
 	 *
@@ -443,7 +443,8 @@ class Block_Synced_Pattern_Command extends WP_CLI_Command {
 	public function delete( $args, $assoc_args ) {
 		$force = Utils\get_flag_value( $assoc_args, 'force', false );
 
-		$count   = 0;
+		$deleted = 0;
+		$trashed = 0;
 		$errored = 0;
 
 		foreach ( $args as $pattern_id ) {
@@ -455,19 +456,32 @@ class Block_Synced_Pattern_Command extends WP_CLI_Command {
 				continue;
 			}
 
-			$result = wp_delete_post( $pattern_id, $force );
+			// Like `wp post delete`: patterns already in the trash are deleted for good.
+			$force_delete = $force || 'trash' === $pattern->post_status || ! EMPTY_TRASH_DAYS;
 
-			if ( $result ) {
-				++$count;
+			if ( $force_delete ) {
+				$result = wp_delete_post( $pattern_id, true );
 			} else {
+				// wp_delete_post() only trashes posts and pages, so call wp_trash_post() directly.
+				$result = wp_trash_post( $pattern_id );
+			}
+
+			if ( ! $result ) {
 				WP_CLI::warning( "Failed to delete synced pattern {$pattern_id}." );
 				++$errored;
+			} elseif ( $force_delete ) {
+				++$deleted;
+			} else {
+				++$trashed;
 			}
 		}
 
-		if ( $count > 0 ) {
-			$action = $force ? 'Deleted' : 'Trashed';
-			WP_CLI::success( "{$action} {$count} synced pattern(s)." );
+		if ( $deleted > 0 ) {
+			WP_CLI::success( "Deleted {$deleted} synced pattern(s)." );
+		}
+
+		if ( $trashed > 0 ) {
+			WP_CLI::success( "Trashed {$trashed} synced pattern(s)." );
 		}
 
 		if ( $errored > 0 ) {
