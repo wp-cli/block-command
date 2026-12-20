@@ -1166,7 +1166,7 @@ wp block synced-pattern delete <id>... [--force]
 		One or more synced pattern IDs.
 
 	[--force]
-		Skip trash and permanently delete.
+		Skip trash and permanently delete. Patterns already in the trash are always permanently deleted.
 
 **EXAMPLES**
 
