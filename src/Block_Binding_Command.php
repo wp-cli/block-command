@@ -2,6 +2,7 @@
 
 namespace WP_CLI\Block;
 
+use WP_Block_Bindings_Source;
 use WP_CLI;
 use WP_CLI\Formatter;
 use WP_CLI_Command;
